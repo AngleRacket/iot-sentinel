@@ -1,0 +1,17 @@
+# Logs
+*.log
+logs/
+
+# Device profiles (generated at runtime)
+profiles/*.json
+
+# Temp files
+*.tmp
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# AI agent working files
+.aitemp/

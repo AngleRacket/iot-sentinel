@@ -1,0 +1,75 @@
+# IoT Sentinel - Mirror to GitHub
+# Mirrors ADO repo to GitHub on main branch commits
+
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  githubRepo: 'AngleRacket/iot-sentinel'
+
+stages:
+- stage: Validate
+  displayName: 'Validate'
+  jobs:
+  - job: ShellCheck
+    displayName: 'Lint Shell Scripts'
+    steps:
+    - checkout: self
+
+    - script: |
+        sudo apt-get update && sudo apt-get install -y shellcheck
+        echo "Running ShellCheck on all .sh files..."
+        find src/ -name "*.sh" -exec shellcheck -x {} + || true
+        echo "ShellCheck complete"
+      displayName: 'Run ShellCheck'
+
+- stage: Mirror
+  displayName: 'Mirror to GitHub'
+  dependsOn: Validate
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+  jobs:
+  - job: MirrorToGitHub
+    displayName: 'Push to GitHub'
+    steps:
+    - checkout: self
+      fetchDepth: 0
+      persistCredentials: true
+
+    - task: AzureKeyVault@2
+      displayName: 'Get Secrets from Key Vault'
+      inputs:
+        azureSubscription: 'rg-devops'
+        KeyVaultName: 'kv-devpossible'
+        SecretsFilter: 'GITHUB-PAT'
+        RunAsPreJob: false
+
+    - task: Bash@3
+      displayName: 'Mirror Repository'
+      inputs:
+        targetType: inline
+        script: |
+          git config user.email "pipelines@devpossible.com"
+          git config user.name "Azure Pipelines"
+
+          echo "Adding GitHub remote..."
+          git remote add github "https://${GITHUB_PAT}@github.com/$(githubRepo).git"
+
+          echo "Pushing all branches..."
+          git push github --all --force
+
+          echo "Pushing tags..."
+          git push github --tags --force
+
+          echo "Mirror complete!"
+      env:
+        GITHUB_PAT: $(GITHUB-PAT)

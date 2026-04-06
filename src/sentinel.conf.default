@@ -1,0 +1,35 @@
+# IoT Sentinel Configuration
+# Copy to /jffs/addons/iot-sentinel/sentinel.conf and customize
+
+# Learning period before enforcement (days)
+LEARNING_DAYS=14
+
+# Conntrack poll interval (seconds)
+POLL_INTERVAL=60
+
+# Enable ARP spoof detection (1=enabled, 0=disabled)
+ARP_WATCH=1
+
+# Alert methods: syslog, email, pushover (comma-separated)
+ALERT_METHOD=syslog
+
+# Auto-block devices caught ARP spoofing (1=enabled, 0=disabled)
+AUTO_BLOCK_ARP_SPOOF=0
+
+# Traffic volume alert threshold (multiplier of baseline)
+VOLUME_ALERT_THRESHOLD=5
+
+# USB drive path for extended logging (leave empty for JFFS only)
+LOG_DRIVE=
+
+# Maximum log file size in KB before rotation
+MAX_LOG_SIZE=1024
+
+# Pushover credentials (if ALERT_METHOD includes pushover)
+PUSHOVER_USER_KEY=
+PUSHOVER_APP_TOKEN=
+
+# Email settings (if ALERT_METHOD includes email)
+EMAIL_TO=
+EMAIL_FROM=iot-sentinel@router.local
+SMTP_SERVER=
